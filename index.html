@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101524">
+<title>LightChat | Optical Messenger Prototype</title>
+<style>
+:root { color-scheme: dark; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --bg:#0b1020; --panel:#151e30; --line:#2a354a; --muted:#a9bad0; --lime:#bff679; --white:#f5f8fe; }
+* { box-sizing:border-box; }
+body { margin:0; background:radial-gradient(ellipse at 30% 0%, #1b3050 0, #0b1020 48%); color:var(--white); min-height:100vh; }
+.app { max-width:790px; margin:0 auto; padding:24px 16px 70px; }
+.header { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:22px; }
+.brand { display:flex; gap:12px; align-items:center; }
+.logo { display:grid; place-items:center; width:45px; height:45px; border-radius:14px; color:#0d1722; background:var(--lime); font-size:26px; font-weight:900; box-shadow:0 0 30px #bff6794a; }
+h1 { margin:0; font-size:27px; letter-spacing:-1px; }
+.subtitle { margin-top:3px; color:var(--muted); font-size:12px; }
+.pill { border:1px solid #375346; color:#bff679; border-radius:100px; padding:7px 10px; white-space:nowrap; font-size:12px; background:#bff6790b; }
+.panel { background:linear-gradient(180deg, #1a2539 0%, #141d2e 100%); border:1px solid var(--line); border-radius:19px; padding:17px; margin-bottom:14px; box-shadow:0 7px 26px #0001; }
+.panel-head { display:flex; align-items:center; gap:9px; margin-bottom:13px; font-weight:700; font-size:15px; }
+.num { width:27px; height:27px; display:grid; place-items:center; background:#344058; border-radius:9px; color:var(--lime); font-size:12px; }
+.camera-wrap { position:relative; border:1px solid #33425b; background:#070b15; border-radius:13px; overflow:hidden; height:188px; }
+video { width:100%; height:100%; object-fit:cover; display:block; }
+.reticle { position:absolute; pointer-events:none; left:50%; top:50%; width:58px; height:58px; transform:translate(-50%,-50%); border:2px solid #bcf679a0; border-radius:10px; }
+.reticle:before,.reticle:after { content:""; position:absolute; background:#bff679; }
+.reticle:before { width:14px; height:1px; left:20px; top:27px; }
+.reticle:after { width:1px; height:14px; top:20px; left:27px; }
+.camera-placeholder { position:absolute; display:grid; place-items:center; inset:0; color:#91a1bb; font-size:13px; text-align:center; padding:20px; background:#090e1b; }
+.cam-on .camera-placeholder { display:none; }
+.readout { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; font-size:12px; color:var(--muted); }
+.meter { height:7px; background:#303a50; border-radius:100px; overflow:hidden; flex:1; }
+#signalBar { height:100%; width:0%; background:linear-gradient(90deg, #69d7c6, #bff679); transition:width 80ms linear; }
+.controls { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+button,select,textarea { font:inherit; }
+button { border:1px solid #45516a; border-radius:11px; background:#2b3850; color:#fff; font-size:13px; font-weight:700; padding:11px 14px; cursor:pointer; }
+button.primary { background:var(--lime); color:#15201d; border-color:var(--lime); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+button.secondary { background:transparent; }
+button:active { transform:scale(.99); }
+.status { font-size:12px; color:var(--muted); margin-top:12px; line-height:1.55; }
+.status.warn { color:#ffd48b; }
+.status.ok { color:#bff679; }
+textarea { resize:vertical; display:block; width:100%; min-height:76px; padding:12px; border-radius:11px; border:1px solid #45516a; background:#10192a; color:white; font-size:15px; outline:none; }
+textarea:focus { border-color:#bff679; }
+.meta { display:flex; align-items:center; justify-content:space-between; margin:9px 0 12px; gap:9px; }
+select { background:#10192a; color:#f5f8fe; border:1px solid #45516a; border-radius:10px; padding:9px 10px; min-width:0; max-width:100%; font-size:13px; }
+.muted { color:var(--muted); font-size:12px; }
+.messages { display:flex; flex-direction:column; gap:9px; min-height:70px; }
+.empty { border:1px dashed #42516a; border-radius:12px; text-align:center; padding:22px 10px; color:#8b9eb6; font-size:13px; }
+.message { padding:11px 13px; border-radius:13px; background:#233147; max-width:88%; overflow-wrap:anywhere; }
+.message.me { align-self:flex-end; background:#334d34; }
+.message .small { display:block; color:#c3d0d5; margin-top:5px; font-size:10px; }
+.notice { font-size:12px; color:#aab8cf; line-height:1.65; margin-top:13px; }
+#txOverlay { display:none; position:fixed; z-index:99999; inset:0; background:#000; color:#fff; align-items:center; justify-content:center; flex-direction:column; text-align:center; }
+#txOverlay.active { display:flex; }
+#txOverlay .flashinfo { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); width:100%; display:flex; gap:10px; justify-content:center; align-items:center; padding:0 15px; }
+#txOverlay button { background:#1b2638dd; border-color:#516278; color:#fff; }
+#overlayLabel { padding:8px 14px; border-radius:100px; background:#1b2638dd; color:#fff; font-size:12px; }
+#txOverlay .overlayCenter { text-shadow:0 1px 5px #0006; font-size:25px; font-weight:800; opacity:.2; }
+#txOverlay.light { background:#fff; }
+#txOverlay.light .overlayCenter { color:#555; }
+code { color:#bff679; }
+@media (min-width:650px) { .split { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .split .panel { margin-bottom:0; } .camera-wrap { height:220px; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="header"><div class="brand"><div class="logo">&#9889;</div><div><h1>LightChat</h1><div class="subtitle">Optischer Offline-Messenger &bull; Prototyp 0.1</div></div></div><div class="pill">&#9679; Ohne Funk</div></div>
+  <section class="panel">
+    <div class="panel-head"><span class="num">01</span> Kamera &amp; Lichtsensor</div>
+    <div id="cameraWrap" class="camera-wrap"><video id="video" autoplay playsinline muted></video><div class="camera-placeholder" id="placeholder">Kamera ist noch nicht aktiv.<br>Zum Empfangen Kamera starten.</div><div class="reticle"></div></div>
+    <div class="readout"><span>Helligkeit <b id="brightness">--</b></span><div class="meter"><div id="signalBar"></div></div><span id="signalState">WARTEN</span></div>
+    <div class="controls"><button class="primary" id="cameraBtn">Kamera starten</button><button class="secondary" id="stopCameraBtn" disabled>Kamera stoppen</button></div>
+    <div id="camStatus" class="status">Kamera aus. Auf iPhones am besten in Safari ueber HTTPS oeffnen.</div>
+  </section>
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head"><span class="num">02</span> Nachricht senden</div>
+      <textarea id="message" placeholder="Deine kurze Nachricht ..." maxlength="60">Hallo!</textarea>
+      <div class="meta"><select id="mode"><option value="screen">Display blinken (empfohlen)</option><option value="torch">LED-Blitz (falls verfuegbar)</option></select><span class="muted" id="byteCount">6 / 24 Bytes</span></div>
+      <div class="controls"><button class="primary" id="sendBtn">&#9889; Lichtnachricht senden</button><button id="cancelBtn" class="secondary" disabled>Abbrechen</button></div>
+      <div class="status" id="sendStatus">Zwei Geraete benoetigt. Kamera des Empfaengers auf das Licht richten.</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><span class="num">03</span> Empfangene Nachrichten</div>
+      <div class="messages" id="messages"><div class="empty">Noch keine Nachricht empfangen.<br>Die Kamera erkennt die Lichtimpulse automatisch.</div></div>
+      <div class="controls" style="margin-top:13px"><button class="secondary" id="demoBtn">Decoder-Demo testen</button><button class="secondary" id="clearBtn">Chat leeren</button></div>
+      <div class="status" id="receiveStatus">Bereit. Das optische Protokoll nutzt lange und kurze Lichtimpulse plus Pruefsumme.</div>
+    </section>
+  </div>
+  <p class="notice"><b>So geht's:</b> Auf Smartphone A die Kamera starten und auf den Bildschirm von Smartphone B richten. Auf B die Nachricht eingeben und <b>Display blinken</b> waehlen. Danach Rollen tauschen. LED-Blitz funktioniert nur, wenn der Browser <code>torch</code> unterstuetzt. Nachrichten verlassen das Geraet ausschliesslich als Licht.</p>
+</main>
+<div id="txOverlay" aria-hidden="true"><div class="overlayCenter">LIGHTCHAT</div><div class="flashinfo"><div id="overlayLabel">Lichtsendung</div><button id="overlayStop">Stoppen</button></div></div>
+<canvas id="sampleCanvas" width="48" height="48" hidden></canvas>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', { fatal: true });
+  const MAX_BYTES = 24;
+  const PULSE_ZERO = 180, PULSE_ONE = 370, PULSE_GAP = 190, PULSE_START = 1050;
+  let stream = null, track = null, running = false, transmitting = false, canceled = false;
+  let videoLoop = null, wakeLock = null, rxLastLevel = null, rxLastChanged = 0;
+  let rxArmed = false, rxBits = [], rxExpected = null, readings = [], threshold = 190;
+  let cameraStarting = false, messageCount = 0;
+  const video = $('video'), canvas = $('sampleCanvas'), ctx = canvas.getContext('2d', { willReadFrequently:true });
+  function status(id, text, kind) { const el=$(id); el.textContent=text; el.className='status'+(kind?' '+kind:''); }
+  function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  function crc8(bytes) { let crc=0; for (const byte of bytes) { crc^=byte; for(let i=0;i<8;i++) crc=(crc&128)?((crc<<1)^7)&255:(crc<<1)&255; } return crc; }
+  function encodeMessage(text) {
+    const data=encoder.encode(text);
+    if (!data.length || data.length>MAX_BYTES) throw new Error('Bitte 1 bis '+MAX_BYTES+' UTF-8-Bytes eingeben.');
+    const result = new Uint8Array(data.length+2); result[0]=data.length; result.set(data,1); result[result.length-1]=crc8(result.slice(0,-1));
+    const bits=[]; for (const b of result) for (let i=7;i>=0;i--) bits.push((b>>i)&1);
+    return bits;
+  }
+  function bitsToByte(bits, offset) { let n=0; for(let i=0;i<8;i++) n=(n<<1)|bits[offset+i]; return n; }
+  function resetReceiver(info='Bereit fuer Lichtsignale.') { rxArmed=false; rxBits=[]; rxExpected=null; status('receiveStatus',info); }
+  function onPulse(duration) {
+    if (transmitting) return;
+    if (duration>=760 && duration<=1600) { rxArmed=true; rxBits=[]; rxExpected=null; status('receiveStatus','Startsignal erkannt. Empfange Daten ...','ok'); return; }
+    if (!rxArmed) return;
+    let bit;
+    if (duration>=90 && duration<270) bit=0;
+    else if (duration>=270 && duration<=680) bit=1;
+    else { resetReceiver('Signalstoerung oder Timing-Fehler. Erneut senden.'); return; }
+    rxBits.push(bit);
+    if (rxBits.length===8) {
+      const length=bitsToByte(rxBits,0);
+      if(length<1 || length>MAX_BYTES) { resetReceiver('Ungueltige Nachrichtenlaenge. Erneut senden.'); return; }
+      rxExpected=(length+2)*8;
+    }
+    if(rxExpected) {
+      status('receiveStatus','Empfange: '+Math.round(rxBits.length/rxExpected*100)+' % ('+rxBits.length+'/'+rxExpected+' Bits)','ok');
+      if(rxBits.length===rxExpected) {
+        const bytes=new Uint8Array(rxExpected/8);
+        for(let i=0;i<bytes.length;i++) bytes[i]=bitsToByte(rxBits,i*8);
+        if(crc8(bytes.slice(0,-1))!==bytes[bytes.length-1]) { resetReceiver('Pruefsumme falsch. Bitte erneut senden.'); return; }
+        try { const text=decoder.decode(bytes.slice(1,-1)); addMessage(text,false); resetReceiver('Nachricht erfolgreich empfangen!','ok'); status('receiveStatus','Nachricht erfolgreich empfangen!','ok'); }
+        catch(e) { resetReceiver('Fehler beim Decodieren des Textes.'); }
+      }
+    }
+  }
+  function onLightLevel(high, now) {
+    if (rxLastLevel===null) { rxLastLevel=high; rxLastChanged=now; return; }
+    if(rxArmed && !rxLastLevel && now-rxLastChanged>2300) resetReceiver('Signalpause zu lang. Erneut senden.');
+    if(high===rxLastLevel) return;
+    if(rxLastLevel) onPulse(now-rxLastChanged);
+    rxLastLevel=high; rxLastChanged=now;
+  }
+  function addMessage(text,mine) {
+    if(!messageCount++) $('messages').innerHTML='';
+    const item=document.createElement('div'); item.className='message'+(mine?' me':'');
+    const content=document.createElement('div'); content.textContent=text;
+    const small=document.createElement('span'); small.className='small'; small.textContent=(mine?'Gesendet':'Empfangen')+' | '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    item.append(content,small); $('messages').prepend(item);
+  }
+  function sample() {
+    if(!running) return;
+    if(video.readyState>=2 && video.videoWidth>0) {
+      try {
+        const vw=video.videoWidth,vh=video.videoHeight;
+        ctx.drawImage(video,Math.floor(vw*.43),Math.floor(vh*.43),Math.max(1,Math.floor(vw*.14)),Math.max(1,Math.floor(vh*.14)),0,0,48,48);
+        const pixels=ctx.getImageData(0,0,48,48).data; let sum=0;
+        for(let i=0;i<pixels.length;i+=16) sum+=(pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722);
+        const val=sum/(pixels.length/16);
+        readings.push(val); if(readings.length>100) readings.shift();
+        const sorted=[...readings].sort((a,b)=>a-b);
+        const low=sorted[Math.floor((sorted.length-1)*.08)], high=sorted[Math.floor((sorted.length-1)*.92)];
+        threshold=high-low>22?(low+high)*.5:Math.min(252,high+28);
+        const bright=val>threshold;
+        $('signalBar').style.width=Math.min(100,val/255*100).toFixed(0)+'%';
+        $('brightness').textContent=Math.round(val)+'/255';
+        $('signalState').textContent=bright?'LICHT':'DUNKEL';
+        if(!transmitting) onLightLevel(bright,performance.now());
+      } catch(e) { /* Camera frame not ready */ }
+    }
+    videoLoop=requestAnimationFrame(sample);
+  }
+  async function startCamera() {
+    if(cameraStarting || running) return;
+    if(!navigator.mediaDevices?.getUserMedia) { status('camStatus','Kamera-API nicht verfuegbar. HTTPS oder Safari/Chrome ausserhalb des Chat-Frames verwenden.','warn'); return; }
+    cameraStarting=true; $('cameraBtn').disabled=true;
+    status('camStatus','Frage Kameraberechtigung an ...');
+    try {
+      stream=await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30} } });
+      track=stream.getVideoTracks()[0]; video.srcObject=stream; await video.play(); running=true;
+      $('cameraWrap').classList.add('cam-on'); $('stopCameraBtn').disabled=false;
+      const caps=typeof track.getCapabilities==='function'?track.getCapabilities():{};
+      status('camStatus','Kamera aktiv. LED-Blitz: '+(caps.torch?'verfuegbar':'nicht vom Browser freigegeben')+'.','ok');
+      rxLastLevel=null; readings=[]; videoLoop=requestAnimationFrame(sample);
+    } catch(e) { status('camStatus','Kamerazugriff fehlgeschlagen: '+(e.message||e.name)+'. Bitte Berechtigung und HTTPS pruefen.','warn'); }
+    finally { cameraStarting=false; $('cameraBtn').disabled=running; }
+  }
+  function stopCamera() {
+    if(transmitting) return;
+    running=false; if(videoLoop) cancelAnimationFrame(videoLoop);
+    if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; track=null; video.srcObject=null;
+    $('cameraWrap').classList.remove('cam-on'); $('cameraBtn').disabled=false; $('stopCameraBtn').disabled=true;
+    $('signalBar').style.width='0%'; $('brightness').textContent='--'; $('signalState').textContent='WARTEN';
+    rxLastLevel=null; readings=[]; resetReceiver(); status('camStatus','Kamera gestoppt.');
+  }
+  async function torch(on) {
+    if(!track || track.readyState!=='live' || !track.getCapabilities?.().torch) throw new Error('LED-Blitz in diesem Browser nicht verfuegbar. Waehle Display.');
+    await track.applyConstraints({advanced:[{torch:on}]});
+  }
+  async function setLight(on,mode) {
+    if(mode==='screen') $('txOverlay').classList.toggle('light',!!on);
+    else await torch(on);
+  }
+  function setSendUI(on) {
+    $('sendBtn').disabled=on; $('cancelBtn').disabled=!on; $('cameraBtn').disabled=on||running; $('stopCameraBtn').disabled=on||!running;
+    $('message').disabled=on; $('mode').disabled=on;
+  }
+  async function send() {
+    if(transmitting) return;
+    let bits;
+    try { bits=encodeMessage($('message').value); } catch(e) { status('sendStatus',e.message,'warn'); return; }
+    const mode=$('mode').value;
+    if(mode==='torch' && (!track || !track.getCapabilities?.().torch)) { status('sendStatus','LED nicht verfuegbar. Bitte Kamera starten oder Display-Modus waehlen.','warn'); return; }
+    canceled=false; transmitting=true; setSendUI(true);
+    if(mode==='screen') { $('txOverlay').classList.add('active'); $('txOverlay').setAttribute('aria-hidden','false'); }
+    try {
+      if(navigator.wakeLock?.request) try { wakeLock=await navigator.wakeLock.request('screen'); } catch(e) {}
+      // 1.05-second start pulse followed by an off-gap.
+      await setLight(true,mode); await sleep(PULSE_START); await setLight(false,mode); await sleep(420);
+      for(let i=0;i<bits.length;i++) {
+        if(canceled) break;
+        await setLight(true,mode); await sleep(bits[i]?PULSE_ONE:PULSE_ZERO);
+        await setLight(false,mode); await sleep(PULSE_GAP);
+        status('sendStatus','Uebertrage '+Math.round((i+1)/bits.length*100)+' % ('+(i+1)+'/'+bits.length+' Bits)','ok');
+        $('overlayLabel').textContent=Math.round((i+1)/bits.length*100)+' % gesendet';
+      }
+      if(!canceled) { addMessage($('message').value,true); status('sendStatus','Lichtsignal gesendet. Der Empfang muss separat bestaetigt werden.','ok'); }
+      else status('sendStatus','Uebertragung abgebrochen.','warn');
+    } catch(e) { status('sendStatus','Senden nicht moeglich: '+(e.message||e.name),'warn'); }
+    finally {
+      try { await setLight(false,mode); } catch(e) {}
+      if(wakeLock) try { await wakeLock.release(); } catch(e) {} wakeLock=null;
+      $('txOverlay').classList.remove('active','light'); $('txOverlay').setAttribute('aria-hidden','true'); $('overlayLabel').textContent='Lichtsendung';
+      transmitting=false; setSendUI(false);
+    }
+  }
+  function updateBytes() {
+    const n=encoder.encode($('message').value).length;
+    $('byteCount').textContent=n+' / '+MAX_BYTES+' Bytes'; $('byteCount').style.color=n>MAX_BYTES?'#ff9b90':'';
+  }
+  $('cameraBtn').addEventListener('click',startCamera);
+  $('stopCameraBtn').addEventListener('click',stopCamera);
+  $('sendBtn').addEventListener('click',send);
+  $('cancelBtn').addEventListener('click',()=>{canceled=true;});
+  $('overlayStop').addEventListener('click',()=>{canceled=true;});
+  $('message').addEventListener('input',updateBytes);
+  $('clearBtn').addEventListener('click',()=>{messageCount=0; $('messages').innerHTML='<div class="empty">Noch keine Nachricht empfangen.</div>';});
+  $('demoBtn').addEventListener('click',()=>{
+    if(transmitting) return;
+    resetReceiver(); onPulse(PULSE_START);
+    for (const bit of encodeMessage('Hallo Licht!')) onPulse(bit?PULSE_ONE:PULSE_ZERO);
+    status('receiveStatus','DEMO: Simulierter Lichtempfang; keine Kamera beteiligt.','ok');
+  });
+  window.addEventListener('pagehide',()=>{canceled=true; if(stream)stream.getTracks().forEach(t=>t.stop());});
+  updateBytes();
+})();
+</script>
+</body>
+</html>
