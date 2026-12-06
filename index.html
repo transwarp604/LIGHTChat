@@ -4,262 +4,165 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101524">
-<title>LightChat | Optical Messenger Prototype</title>
+<title>LightChat 0.2 – Licht und Schall Messenger</title>
 <style>
-:root { color-scheme: dark; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --bg:#0b1020; --panel:#151e30; --line:#2a354a; --muted:#a9bad0; --lime:#bff679; --white:#f5f8fe; }
-* { box-sizing:border-box; }
-body { margin:0; background:radial-gradient(ellipse at 30% 0%, #1b3050 0, #0b1020 48%); color:var(--white); min-height:100vh; }
-.app { max-width:790px; margin:0 auto; padding:24px 16px 70px; }
-.header { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:22px; }
-.brand { display:flex; gap:12px; align-items:center; }
-.logo { display:grid; place-items:center; width:45px; height:45px; border-radius:14px; color:#0d1722; background:var(--lime); font-size:26px; font-weight:900; box-shadow:0 0 30px #bff6794a; }
-h1 { margin:0; font-size:27px; letter-spacing:-1px; }
-.subtitle { margin-top:3px; color:var(--muted); font-size:12px; }
-.pill { border:1px solid #375346; color:#bff679; border-radius:100px; padding:7px 10px; white-space:nowrap; font-size:12px; background:#bff6790b; }
-.panel { background:linear-gradient(180deg, #1a2539 0%, #141d2e 100%); border:1px solid var(--line); border-radius:19px; padding:17px; margin-bottom:14px; box-shadow:0 7px 26px #0001; }
-.panel-head { display:flex; align-items:center; gap:9px; margin-bottom:13px; font-weight:700; font-size:15px; }
-.num { width:27px; height:27px; display:grid; place-items:center; background:#344058; border-radius:9px; color:var(--lime); font-size:12px; }
-.camera-wrap { position:relative; border:1px solid #33425b; background:#070b15; border-radius:13px; overflow:hidden; height:188px; }
-video { width:100%; height:100%; object-fit:cover; display:block; }
-.reticle { position:absolute; pointer-events:none; left:50%; top:50%; width:58px; height:58px; transform:translate(-50%,-50%); border:2px solid #bcf679a0; border-radius:10px; }
-.reticle:before,.reticle:after { content:""; position:absolute; background:#bff679; }
-.reticle:before { width:14px; height:1px; left:20px; top:27px; }
-.reticle:after { width:1px; height:14px; top:20px; left:27px; }
-.camera-placeholder { position:absolute; display:grid; place-items:center; inset:0; color:#91a1bb; font-size:13px; text-align:center; padding:20px; background:#090e1b; }
-.cam-on .camera-placeholder { display:none; }
-.readout { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; font-size:12px; color:var(--muted); }
-.meter { height:7px; background:#303a50; border-radius:100px; overflow:hidden; flex:1; }
-#signalBar { height:100%; width:0%; background:linear-gradient(90deg, #69d7c6, #bff679); transition:width 80ms linear; }
-.controls { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
-button,select,textarea { font:inherit; }
-button { border:1px solid #45516a; border-radius:11px; background:#2b3850; color:#fff; font-size:13px; font-weight:700; padding:11px 14px; cursor:pointer; }
-button.primary { background:var(--lime); color:#15201d; border-color:var(--lime); }
-button:disabled { opacity:.45; cursor:not-allowed; }
-button.secondary { background:transparent; }
-button:active { transform:scale(.99); }
-.status { font-size:12px; color:var(--muted); margin-top:12px; line-height:1.55; }
-.status.warn { color:#ffd48b; }
-.status.ok { color:#bff679; }
-textarea { resize:vertical; display:block; width:100%; min-height:76px; padding:12px; border-radius:11px; border:1px solid #45516a; background:#10192a; color:white; font-size:15px; outline:none; }
-textarea:focus { border-color:#bff679; }
-.meta { display:flex; align-items:center; justify-content:space-between; margin:9px 0 12px; gap:9px; }
-select { background:#10192a; color:#f5f8fe; border:1px solid #45516a; border-radius:10px; padding:9px 10px; min-width:0; max-width:100%; font-size:13px; }
-.muted { color:var(--muted); font-size:12px; }
-.messages { display:flex; flex-direction:column; gap:9px; min-height:70px; }
-.empty { border:1px dashed #42516a; border-radius:12px; text-align:center; padding:22px 10px; color:#8b9eb6; font-size:13px; }
-.message { padding:11px 13px; border-radius:13px; background:#233147; max-width:88%; overflow-wrap:anywhere; }
-.message.me { align-self:flex-end; background:#334d34; }
-.message .small { display:block; color:#c3d0d5; margin-top:5px; font-size:10px; }
-.notice { font-size:12px; color:#aab8cf; line-height:1.65; margin-top:13px; }
-#txOverlay { display:none; position:fixed; z-index:99999; inset:0; background:#000; color:#fff; align-items:center; justify-content:center; flex-direction:column; text-align:center; }
-#txOverlay.active { display:flex; }
-#txOverlay .flashinfo { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); width:100%; display:flex; gap:10px; justify-content:center; align-items:center; padding:0 15px; }
-#txOverlay button { background:#1b2638dd; border-color:#516278; color:#fff; }
-#overlayLabel { padding:8px 14px; border-radius:100px; background:#1b2638dd; color:#fff; font-size:12px; }
-#txOverlay .overlayCenter { text-shadow:0 1px 5px #0006; font-size:25px; font-weight:800; opacity:.2; }
-#txOverlay.light { background:#fff; }
-#txOverlay.light .overlayCenter { color:#555; }
-code { color:#bff679; }
-@media (min-width:650px) { .split { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .split .panel { margin-bottom:0; } .camera-wrap { height:220px; } }
+:root {color-scheme:dark;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#0b1020;--panel:#151e30;--line:#2a354a;--muted:#a9bad0;--lime:#bff679;--white:#f5f8fe}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0%,#1b3050 0,#0b1020 48%);color:var(--white);min-height:100vh}.app{max-width:790px;margin:0 auto;padding:24px 16px 70px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.brand{display:flex;gap:12px;align-items:center}.logo{display:grid;place-items:center;min-width:45px;height:45px;border-radius:14px;color:#0d1722;background:var(--lime);font-size:27px;font-weight:900}h1{margin:0;font-size:27px;letter-spacing:-1px}.subtitle{margin-top:3px;color:var(--muted);font-size:12px}.pill{border:1px solid #375346;color:#bff679;border-radius:100px;padding:7px 10px;white-space:nowrap;font-size:11px;background:#bff6790b}.panel{background:linear-gradient(180deg,#1a2539 0%,#141d2e 100%);border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:14px;box-shadow:0 7px 26px #0001}.panel-head{display:flex;align-items:center;gap:9px;margin-bottom:13px;font-weight:700;font-size:15px}.num{width:27px;height:27px;display:grid;place-items:center;background:#344058;border-radius:9px;color:var(--lime);font-size:12px}
+.transport{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;padding:6px;border-radius:14px;background:#1a2539;border:1px solid #344158}.transport button{border:0;background:transparent;color:#aab8cf;font-size:14px;padding:12px 10px;border-radius:10px;font-weight:750}.transport button.selected{background:#bff679;color:#15201d}.camera-wrap{position:relative;border:1px solid #33425b;background:#070b15;border-radius:13px;overflow:hidden;height:188px}video{width:100%;height:100%;object-fit:cover;display:block}.reticle{position:absolute;pointer-events:none;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border:2px solid #bcf679a0;border-radius:10px}.reticle:before,.reticle:after{content:"";position:absolute;background:#bff679}.reticle:before{width:14px;height:1px;left:20px;top:27px}.reticle:after{width:1px;height:14px;top:20px;left:27px}.camera-placeholder{position:absolute;display:grid;place-items:center;inset:0;color:#91a1bb;font-size:13px;text-align:center;padding:20px;background:#090e1b}.cam-on .camera-placeholder{display:none}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:12px;color:var(--muted)}.meter{height:7px;background:#303a50;border-radius:100px;overflow:hidden;flex:1}.meter>div{height:100%;width:0%;background:linear-gradient(90deg,#69d7c6,#bff679);transition:width 80ms linear}.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}button,select,textarea{font:inherit}button{border:1px solid #45516a;border-radius:11px;background:#2b3850;color:#fff;font-size:13px;font-weight:700;padding:11px 14px;cursor:pointer}button.primary{background:var(--lime);color:#15201d;border-color:var(--lime)}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:transparent}button:active{transform:scale(.99)}.status{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.55}.status.warn{color:#ffd48b}.status.ok{color:#bff679}
+textarea{resize:vertical;display:block;width:100%;min-height:76px;padding:12px;border-radius:11px;border:1px solid #45516a;background:#10192a;color:white;font-size:15px;outline:none}textarea:focus{border-color:#bff679}.meta{display:flex;align-items:center;justify-content:space-between;margin:9px 0 12px;gap:9px}select{background:#10192a;color:#f5f8fe;border:1px solid #45516a;border-radius:10px;padding:9px 10px;min-width:0;max-width:100%;font-size:13px}.muted{color:var(--muted);font-size:12px}.messages{display:flex;flex-direction:column;gap:9px;min-height:70px}.empty{border:1px dashed #42516a;border-radius:12px;text-align:center;padding:22px 10px;color:#8b9eb6;font-size:13px}.message{padding:11px 13px;border-radius:13px;background:#233147;max-width:88%;overflow-wrap:anywhere}.message.me{align-self:flex-end;background:#334d34}.message .small{display:block;color:#c3d0d5;margin-top:5px;font-size:10px}.notice{font-size:12px;color:#aab8cf;line-height:1.65;margin-top:13px}.hidden{display:none!important}.sound-visual{position:relative;height:130px;border-radius:13px;background:linear-gradient(125deg,#0c1726,#152b32);border:1px solid #35505a;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;gap:13px}.sound-bars{height:65px;display:flex;align-items:center;justify-content:center;gap:5px}.sound-bars i{display:block;width:7px;height:11px;border-radius:10px;background:#bff679;transition:height .1s}.sound-caption{font-size:11px;color:#b6c8cf;letter-spacing:1px}.sound-config{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#b5c5d5;margin:12px 0}.sound-config select{flex:1}.warning{font-size:11px;background:#5a432533;border:1px solid #7d613d;border-radius:10px;color:#ffdfa8;padding:10px;line-height:1.5}.footer-mini{font-size:11px;color:#8296ab;margin-top:8px}
+#txOverlay{display:none;position:fixed;z-index:99999;inset:0;background:#000;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center}#txOverlay.active{display:flex}#txOverlay .flashinfo{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:100%;display:flex;gap:10px;justify-content:center;align-items:center;padding:0 15px}#txOverlay button{background:#1b2638dd;border-color:#516278;color:#fff}#overlayLabel{padding:8px 14px;border-radius:100px;background:#1b2638dd;color:#fff;font-size:12px}#txOverlay .overlayCenter{text-shadow:0 1px 5px #0006;font-size:25px;font-weight:800;opacity:.2}#txOverlay.light{background:#fff}#txOverlay.light .overlayCenter{color:#555}code{color:#bff679}
+@media (min-width:650px){.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.split .panel{margin-bottom:0}.camera-wrap{height:220px}}
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="header"><div class="brand"><div class="logo">&#9889;</div><div><h1>LightChat</h1><div class="subtitle">Optischer Offline-Messenger &bull; Prototyp 0.1</div></div></div><div class="pill">&#9679; Ohne Funk</div></div>
-  <section class="panel">
+  <div class="header"><div class="brand"><div class="logo">↯</div><div><h1>LightChat</h1><div class="subtitle">Licht &amp; Schall Messenger · Prototyp 0.2</div></div></div><div class="pill">● Offline</div></div>
+  <div class="transport" role="group" aria-label="Übertragungsmethode"><button id="transportLight" class="selected" aria-pressed="true">☀ Licht</button><button id="transportSound" aria-pressed="false">◉ Ultraschall / Ton</button></div>
+  <section class="panel" id="lightPanel">
     <div class="panel-head"><span class="num">01</span> Kamera &amp; Lichtsensor</div>
     <div id="cameraWrap" class="camera-wrap"><video id="video" autoplay playsinline muted></video><div class="camera-placeholder" id="placeholder">Kamera ist noch nicht aktiv.<br>Zum Empfangen Kamera starten.</div><div class="reticle"></div></div>
     <div class="readout"><span>Helligkeit <b id="brightness">--</b></span><div class="meter"><div id="signalBar"></div></div><span id="signalState">WARTEN</span></div>
     <div class="controls"><button class="primary" id="cameraBtn">Kamera starten</button><button class="secondary" id="stopCameraBtn" disabled>Kamera stoppen</button></div>
-    <div id="camStatus" class="status">Kamera aus. Auf iPhones am besten in Safari ueber HTTPS oeffnen.</div>
+    <div id="camStatus" class="status">Kamera aus. Auf iPhones am besten in Safari über HTTPS öffnen.</div>
+  </section>
+  <section class="panel hidden" id="soundPanel">
+    <div class="panel-head"><span class="num">01</span> Mikrofon &amp; Schall-Empfang</div>
+    <div class="sound-visual"><div class="sound-bars" id="soundBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sound-caption" id="audioVisualLabel">MIKROFON AUS</div></div>
+    <div class="sound-config"><label for="soundProfile">Frequenzmodus</label><select id="soundProfile"><option value="near">Nahe Ultraschall · 16–19 kHz</option><option value="ultra">Echter Ultraschall · 20–21 kHz (experimentell)</option><option value="audible">Hörbar · 1,4–2,6 kHz (zuverlässiger)</option></select></div>
+    <div class="readout"><span>Signalerkennung</span><div class="meter"><div id="soundBar"></div></div><span id="soundState">WARTEN</span></div>
+    <div class="controls"><button class="primary" id="micBtn">◉ Mikrofon starten</button><button class="secondary" id="stopMicBtn" disabled>Mikrofon stoppen</button></div>
+    <div id="micStatus" class="status">Schall-Empfang aus. Auf beiden Geräten denselben Frequenzmodus wählen.</div>
+    <p class="footer-mini">Empfang mit FSK (zwei Tonfrequenzen), Längencode und CRC-8. Browser können Ultraschall herausfiltern.</p>
   </section>
   <div class="split">
     <section class="panel">
       <div class="panel-head"><span class="num">02</span> Nachricht senden</div>
       <textarea id="message" placeholder="Deine kurze Nachricht ..." maxlength="60">Hallo!</textarea>
-      <div class="meta"><select id="mode"><option value="screen">Display blinken (empfohlen)</option><option value="torch">LED-Blitz (falls verfuegbar)</option></select><span class="muted" id="byteCount">6 / 24 Bytes</span></div>
-      <div class="controls"><button class="primary" id="sendBtn">&#9889; Lichtnachricht senden</button><button id="cancelBtn" class="secondary" disabled>Abbrechen</button></div>
-      <div class="status" id="sendStatus">Zwei Geraete benoetigt. Kamera des Empfaengers auf das Licht richten.</div>
+      <div class="meta"><select id="mode"><option value="screen">Display blinken (empfohlen)</option><option value="torch">LED-Blitz (falls verfügbar)</option></select><span class="muted" id="byteCount">6 / 24 Bytes</span></div>
+      <div class="controls"><button class="primary" id="sendBtn">↯ Lichtnachricht senden</button><button id="cancelBtn" class="secondary" disabled>Abbrechen</button></div>
+      <div class="status" id="sendStatus">Zwei Geräte benötigt. Kamera des Empfängers auf das Licht richten.</div>
     </section>
     <section class="panel">
-      <div class="panel-head"><span class="num">03</span> Empfangene Nachrichten</div>
-      <div class="messages" id="messages"><div class="empty">Noch keine Nachricht empfangen.<br>Die Kamera erkennt die Lichtimpulse automatisch.</div></div>
+      <div class="panel-head"><span class="num">03</span> Nachrichten</div>
+      <div class="messages" id="messages"><div class="empty">Noch keine Nachricht empfangen.<br>Starte Kamera oder Mikrofon.</div></div>
       <div class="controls" style="margin-top:13px"><button class="secondary" id="demoBtn">Decoder-Demo testen</button><button class="secondary" id="clearBtn">Chat leeren</button></div>
-      <div class="status" id="receiveStatus">Bereit. Das optische Protokoll nutzt lange und kurze Lichtimpulse plus Pruefsumme.</div>
+      <div class="status" id="receiveStatus">Bereit. Das Nachrichtenprotokoll verwendet UTF-8 und CRC-8.</div>
     </section>
   </div>
-  <p class="notice"><b>So geht's:</b> Auf Smartphone A die Kamera starten und auf den Bildschirm von Smartphone B richten. Auf B die Nachricht eingeben und <b>Display blinken</b> waehlen. Danach Rollen tauschen. LED-Blitz funktioniert nur, wenn der Browser <code>torch</code> unterstuetzt. Nachrichten verlassen das Geraet ausschliesslich als Licht.</p>
+  <p class="notice" id="howto"><b>So geht's:</b> Auf Smartphone A die Kamera starten und auf den Bildschirm von Smartphone B richten. Auf B die Nachricht eingeben und <b>Display blinken</b> wählen. Danach Rollen tauschen.</p>
+  <div class="warning hidden" id="ultraWarn">Hohe Frequenzen sind <b>nicht garantiert unhörbar</b>. Insbesondere Kinder oder Tiere können sie wahrnehmen. Lautstärke niedrig halten, nicht direkt am Ohr testen. In vielen Smartphones wird echter Ultraschall technisch gefiltert.</div>
 </main>
 <div id="txOverlay" aria-hidden="true"><div class="overlayCenter">LIGHTCHAT</div><div class="flashinfo"><div id="overlayLabel">Lichtsendung</div><button id="overlayStop">Stoppen</button></div></div>
 <canvas id="sampleCanvas" width="48" height="48" hidden></canvas>
 <script>
 (() => {
-  'use strict';
-  const $ = (id) => document.getElementById(id);
-  const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', { fatal: true });
-  const MAX_BYTES = 24;
-  const PULSE_ZERO = 180, PULSE_ONE = 370, PULSE_GAP = 190, PULSE_START = 1050;
-  let stream = null, track = null, running = false, transmitting = false, canceled = false;
-  let videoLoop = null, wakeLock = null, rxLastLevel = null, rxLastChanged = 0;
-  let rxArmed = false, rxBits = [], rxExpected = null, readings = [], threshold = 190;
-  let cameraStarting = false, messageCount = 0;
-  const video = $('video'), canvas = $('sampleCanvas'), ctx = canvas.getContext('2d', { willReadFrequently:true });
-  function status(id, text, kind) { const el=$(id); el.textContent=text; el.className='status'+(kind?' '+kind:''); }
-  function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-  function crc8(bytes) { let crc=0; for (const byte of bytes) { crc^=byte; for(let i=0;i<8;i++) crc=(crc&128)?((crc<<1)^7)&255:(crc<<1)&255; } return crc; }
-  function encodeMessage(text) {
-    const data=encoder.encode(text);
-    if (!data.length || data.length>MAX_BYTES) throw new Error('Bitte 1 bis '+MAX_BYTES+' UTF-8-Bytes eingeben.');
-    const result = new Uint8Array(data.length+2); result[0]=data.length; result.set(data,1); result[result.length-1]=crc8(result.slice(0,-1));
-    const bits=[]; for (const b of result) for (let i=7;i>=0;i--) bits.push((b>>i)&1);
-    return bits;
-  }
-  function bitsToByte(bits, offset) { let n=0; for(let i=0;i<8;i++) n=(n<<1)|bits[offset+i]; return n; }
-  function resetReceiver(info='Bereit fuer Lichtsignale.') { rxArmed=false; rxBits=[]; rxExpected=null; status('receiveStatus',info); }
-  function onPulse(duration) {
-    if (transmitting) return;
-    if (duration>=760 && duration<=1600) { rxArmed=true; rxBits=[]; rxExpected=null; status('receiveStatus','Startsignal erkannt. Empfange Daten ...','ok'); return; }
-    if (!rxArmed) return;
-    let bit;
-    if (duration>=90 && duration<270) bit=0;
-    else if (duration>=270 && duration<=680) bit=1;
-    else { resetReceiver('Signalstoerung oder Timing-Fehler. Erneut senden.'); return; }
-    rxBits.push(bit);
-    if (rxBits.length===8) {
-      const length=bitsToByte(rxBits,0);
-      if(length<1 || length>MAX_BYTES) { resetReceiver('Ungueltige Nachrichtenlaenge. Erneut senden.'); return; }
-      rxExpected=(length+2)*8;
-    }
-    if(rxExpected) {
-      status('receiveStatus','Empfange: '+Math.round(rxBits.length/rxExpected*100)+' % ('+rxBits.length+'/'+rxExpected+' Bits)','ok');
-      if(rxBits.length===rxExpected) {
-        const bytes=new Uint8Array(rxExpected/8);
-        for(let i=0;i<bytes.length;i++) bytes[i]=bitsToByte(rxBits,i*8);
-        if(crc8(bytes.slice(0,-1))!==bytes[bytes.length-1]) { resetReceiver('Pruefsumme falsch. Bitte erneut senden.'); return; }
-        try { const text=decoder.decode(bytes.slice(1,-1)); addMessage(text,false); resetReceiver('Nachricht erfolgreich empfangen!','ok'); status('receiveStatus','Nachricht erfolgreich empfangen!','ok'); }
-        catch(e) { resetReceiver('Fehler beim Decodieren des Textes.'); }
-      }
-    }
-  }
-  function onLightLevel(high, now) {
-    if (rxLastLevel===null) { rxLastLevel=high; rxLastChanged=now; return; }
-    if(rxArmed && !rxLastLevel && now-rxLastChanged>2300) resetReceiver('Signalpause zu lang. Erneut senden.');
-    if(high===rxLastLevel) return;
-    if(rxLastLevel) onPulse(now-rxLastChanged);
-    rxLastLevel=high; rxLastChanged=now;
-  }
-  function addMessage(text,mine) {
-    if(!messageCount++) $('messages').innerHTML='';
-    const item=document.createElement('div'); item.className='message'+(mine?' me':'');
-    const content=document.createElement('div'); content.textContent=text;
-    const small=document.createElement('span'); small.className='small'; small.textContent=(mine?'Gesendet':'Empfangen')+' | '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-    item.append(content,small); $('messages').prepend(item);
-  }
-  function sample() {
-    if(!running) return;
-    if(video.readyState>=2 && video.videoWidth>0) {
-      try {
-        const vw=video.videoWidth,vh=video.videoHeight;
-        ctx.drawImage(video,Math.floor(vw*.43),Math.floor(vh*.43),Math.max(1,Math.floor(vw*.14)),Math.max(1,Math.floor(vh*.14)),0,0,48,48);
-        const pixels=ctx.getImageData(0,0,48,48).data; let sum=0;
-        for(let i=0;i<pixels.length;i+=16) sum+=(pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722);
-        const val=sum/(pixels.length/16);
-        readings.push(val); if(readings.length>100) readings.shift();
-        const sorted=[...readings].sort((a,b)=>a-b);
-        const low=sorted[Math.floor((sorted.length-1)*.08)], high=sorted[Math.floor((sorted.length-1)*.92)];
-        threshold=high-low>22?(low+high)*.5:Math.min(252,high+28);
-        const bright=val>threshold;
-        $('signalBar').style.width=Math.min(100,val/255*100).toFixed(0)+'%';
-        $('brightness').textContent=Math.round(val)+'/255';
-        $('signalState').textContent=bright?'LICHT':'DUNKEL';
-        if(!transmitting) onLightLevel(bright,performance.now());
-      } catch(e) { /* Camera frame not ready */ }
-    }
-    videoLoop=requestAnimationFrame(sample);
-  }
-  async function startCamera() {
-    if(cameraStarting || running) return;
-    if(!navigator.mediaDevices?.getUserMedia) { status('camStatus','Kamera-API nicht verfuegbar. HTTPS oder Safari/Chrome ausserhalb des Chat-Frames verwenden.','warn'); return; }
-    cameraStarting=true; $('cameraBtn').disabled=true;
-    status('camStatus','Frage Kameraberechtigung an ...');
-    try {
-      stream=await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30} } });
-      track=stream.getVideoTracks()[0]; video.srcObject=stream; await video.play(); running=true;
-      $('cameraWrap').classList.add('cam-on'); $('stopCameraBtn').disabled=false;
-      const caps=typeof track.getCapabilities==='function'?track.getCapabilities():{};
-      status('camStatus','Kamera aktiv. LED-Blitz: '+(caps.torch?'verfuegbar':'nicht vom Browser freigegeben')+'.','ok');
-      rxLastLevel=null; readings=[]; videoLoop=requestAnimationFrame(sample);
-    } catch(e) { status('camStatus','Kamerazugriff fehlgeschlagen: '+(e.message||e.name)+'. Bitte Berechtigung und HTTPS pruefen.','warn'); }
-    finally { cameraStarting=false; $('cameraBtn').disabled=running; }
-  }
-  function stopCamera() {
-    if(transmitting) return;
-    running=false; if(videoLoop) cancelAnimationFrame(videoLoop);
-    if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; track=null; video.srcObject=null;
-    $('cameraWrap').classList.remove('cam-on'); $('cameraBtn').disabled=false; $('stopCameraBtn').disabled=true;
-    $('signalBar').style.width='0%'; $('brightness').textContent='--'; $('signalState').textContent='WARTEN';
-    rxLastLevel=null; readings=[]; resetReceiver(); status('camStatus','Kamera gestoppt.');
-  }
-  async function torch(on) {
-    if(!track || track.readyState!=='live' || !track.getCapabilities?.().torch) throw new Error('LED-Blitz in diesem Browser nicht verfuegbar. Waehle Display.');
-    await track.applyConstraints({advanced:[{torch:on}]});
-  }
-  async function setLight(on,mode) {
-    if(mode==='screen') $('txOverlay').classList.toggle('light',!!on);
-    else await torch(on);
-  }
-  function setSendUI(on) {
-    $('sendBtn').disabled=on; $('cancelBtn').disabled=!on; $('cameraBtn').disabled=on||running; $('stopCameraBtn').disabled=on||!running;
-    $('message').disabled=on; $('mode').disabled=on;
-  }
-  async function send() {
-    if(transmitting) return;
-    let bits;
-    try { bits=encodeMessage($('message').value); } catch(e) { status('sendStatus',e.message,'warn'); return; }
-    const mode=$('mode').value;
-    if(mode==='torch' && (!track || !track.getCapabilities?.().torch)) { status('sendStatus','LED nicht verfuegbar. Bitte Kamera starten oder Display-Modus waehlen.','warn'); return; }
-    canceled=false; transmitting=true; setSendUI(true);
-    if(mode==='screen') { $('txOverlay').classList.add('active'); $('txOverlay').setAttribute('aria-hidden','false'); }
-    try {
-      if(navigator.wakeLock?.request) try { wakeLock=await navigator.wakeLock.request('screen'); } catch(e) {}
-      // 1.05-second start pulse followed by an off-gap.
-      await setLight(true,mode); await sleep(PULSE_START); await setLight(false,mode); await sleep(420);
-      for(let i=0;i<bits.length;i++) {
-        if(canceled) break;
-        await setLight(true,mode); await sleep(bits[i]?PULSE_ONE:PULSE_ZERO);
-        await setLight(false,mode); await sleep(PULSE_GAP);
-        status('sendStatus','Uebertrage '+Math.round((i+1)/bits.length*100)+' % ('+(i+1)+'/'+bits.length+' Bits)','ok');
-        $('overlayLabel').textContent=Math.round((i+1)/bits.length*100)+' % gesendet';
-      }
-      if(!canceled) { addMessage($('message').value,true); status('sendStatus','Lichtsignal gesendet. Der Empfang muss separat bestaetigt werden.','ok'); }
-      else status('sendStatus','Uebertragung abgebrochen.','warn');
-    } catch(e) { status('sendStatus','Senden nicht moeglich: '+(e.message||e.name),'warn'); }
-    finally {
-      try { await setLight(false,mode); } catch(e) {}
-      if(wakeLock) try { await wakeLock.release(); } catch(e) {} wakeLock=null;
-      $('txOverlay').classList.remove('active','light'); $('txOverlay').setAttribute('aria-hidden','true'); $('overlayLabel').textContent='Lichtsendung';
-      transmitting=false; setSendUI(false);
-    }
-  }
-  function updateBytes() {
-    const n=encoder.encode($('message').value).length;
-    $('byteCount').textContent=n+' / '+MAX_BYTES+' Bytes'; $('byteCount').style.color=n>MAX_BYTES?'#ff9b90':'';
-  }
-  $('cameraBtn').addEventListener('click',startCamera);
-  $('stopCameraBtn').addEventListener('click',stopCamera);
-  $('sendBtn').addEventListener('click',send);
-  $('cancelBtn').addEventListener('click',()=>{canceled=true;});
-  $('overlayStop').addEventListener('click',()=>{canceled=true;});
-  $('message').addEventListener('input',updateBytes);
-  $('clearBtn').addEventListener('click',()=>{messageCount=0; $('messages').innerHTML='<div class="empty">Noch keine Nachricht empfangen.</div>';});
-  $('demoBtn').addEventListener('click',()=>{
-    if(transmitting) return;
-    resetReceiver(); onPulse(PULSE_START);
-    for (const bit of encodeMessage('Hallo Licht!')) onPulse(bit?PULSE_ONE:PULSE_ZERO);
-    status('receiveStatus','DEMO: Simulierter Lichtempfang; keine Kamera beteiligt.','ok');
-  });
-  window.addEventListener('pagehide',()=>{canceled=true; if(stream)stream.getTracks().forEach(t=>t.stop());});
-  updateBytes();
+'use strict';
+const $=id=>document.getElementById(id);
+const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+const MAX_BYTES=24, PULSE_ZERO=180,PULSE_ONE=370,PULSE_GAP=190,PULSE_START=1050;
+const SOUND_START=0.85,SOUND_GAP=0.26,SOUND_BIT=0.145;
+const PROFILES={
+ near:{start:16300,zero:17300,one:18300,label:'nahe Ultraschall'},
+ ultra:{start:20050,zero:20650,one:21300,label:'Ultraschall'},
+ audible:{start:1400,zero:2000,one:2600,label:'hörbare Töne'}
+};
+let transport='light',stream=null,track=null,running=false,transmitting=false,canceled=false;
+let videoLoop=null,wakeLock=null,rxLastLevel=null,rxLastChanged=0;
+let rxArmed=false,rxBits=[],rxExpected=null,readings=[],threshold=190,cameraStarting=false,messageCount=0;
+let audioCtx=null,micStream=null,micSource=null,micProcessor=null,micSilent=null,micRunning=false,micStarting=false;
+let audioRx=null,audioFrames=0,audioTxNode=null,audioTransmitterCtx=null,audioTimeout=null;
+const video=$('video'),canvas=$('sampleCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+function status(id,text,kind){const el=$(id);el.textContent=text;el.className='status'+(kind?' '+kind:'')}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function crc8(bytes){let crc=0;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc&128)?((crc<<1)^7)&255:(crc<<1)&255}return crc}
+function encodeMessage(text){const data=encoder.encode(text);if(!data.length||data.length>MAX_BYTES)throw Error('Bitte 1 bis '+MAX_BYTES+' UTF-8-Bytes eingeben.');const result=new Uint8Array(data.length+2);result[0]=data.length;result.set(data,1);result[result.length-1]=crc8(result.slice(0,-1));const bits=[];for(const b of result)for(let i=7;i>=0;i--)bits.push((b>>i)&1);return bits}
+function bitsToByte(bits,offset){let n=0;for(let i=0;i<8;i++)n=(n<<1)|bits[offset+i];return n}
+function decodeBits(bits){if(bits.length<16||bits.length%8)throw Error('Daten unvollständig.');const length=bitsToByte(bits,0);if(length<1||length>MAX_BYTES||(length+2)*8!==bits.length)throw Error('Ungültige Nachrichtenlänge.');const bytes=new Uint8Array(bits.length/8);for(let i=0;i<bytes.length;i++)bytes[i]=bitsToByte(bits,i*8);if(crc8(bytes.slice(0,-1))!==bytes[bytes.length-1])throw Error('Prüfsumme falsch.');return decoder.decode(bytes.slice(1,-1))}
+function addMessage(text,mine,channel){if(!messageCount++)$('messages').innerHTML='';const item=document.createElement('div');item.className='message'+(mine?' me':'');const content=document.createElement('div');content.textContent=text;const small=document.createElement('span');small.className='small';small.textContent=(mine?'Gesendet':'Empfangen')+' über '+channel+' · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});item.append(content,small);$('messages').prepend(item)}
+function resetLight(info='Bereit für Lichtsignale.'){rxArmed=false;rxBits=[];rxExpected=null;status('receiveStatus',info)}
+function onPulse(duration){if(transmitting)return;if(duration>=760&&duration<=1600){rxArmed=true;rxBits=[];rxExpected=null;status('receiveStatus','Licht-Startsignal erkannt. Empfange ...','ok');return}if(!rxArmed)return;let bit;if(duration>=90&&duration<270)bit=0;else if(duration>=270&&duration<=680)bit=1;else{resetLight('Lichtsignal gestört. Erneut senden.');return}rxBits.push(bit);if(rxBits.length===8){const length=bitsToByte(rxBits,0);if(length<1||length>MAX_BYTES){resetLight('Ungültige Nachrichtenlänge.');return}rxExpected=(length+2)*8}if(rxExpected){if(rxBits.length%8===0)status('receiveStatus','Empfange Licht: '+Math.round(rxBits.length/rxExpected*100)+' %','ok');if(rxBits.length===rxExpected){try{addMessage(decodeBits(rxBits),false,'Licht');resetLight();status('receiveStatus','Lichtnachricht erfolgreich empfangen!','ok')}catch(e){resetLight(e.message+' Bitte erneut senden.')}}}}
+function onLightLevel(high,now){if(rxLastLevel===null){rxLastLevel=high;rxLastChanged=now;return}if(rxArmed&&!rxLastLevel&&now-rxLastChanged>2300)resetLight('Signalpause zu lang.');if(high===rxLastLevel)return;if(rxLastLevel)onPulse(now-rxLastChanged);rxLastLevel=high;rxLastChanged=now}
+function sample(){if(!running)return;if(video.readyState>=2&&video.videoWidth>0){try{const vw=video.videoWidth,vh=video.videoHeight;ctx.drawImage(video,Math.floor(vw*.43),Math.floor(vh*.43),Math.max(1,Math.floor(vw*.14)),Math.max(1,Math.floor(vh*.14)),0,0,48,48);const pixels=ctx.getImageData(0,0,48,48).data;let sum=0;for(let i=0;i<pixels.length;i+=16)sum+=pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722;const val=sum/(pixels.length/16);readings.push(val);if(readings.length>100)readings.shift();const sorted=[...readings].sort((a,b)=>a-b);const low=sorted[Math.floor((sorted.length-1)*.08)],high=sorted[Math.floor((sorted.length-1)*.92)];threshold=high-low>22?(low+high)*.5:Math.min(252,high+28);const bright=val>threshold;$('signalBar').style.width=Math.min(100,val/255*100).toFixed(0)+'%';$('brightness').textContent=Math.round(val)+'/255';$('signalState').textContent=bright?'LICHT':'DUNKEL';if(!transmitting)onLightLevel(bright,performance.now())}catch(e){}}videoLoop=requestAnimationFrame(sample)}
+async function startCamera(){if(cameraStarting||running)return;if(!navigator.mediaDevices?.getUserMedia){status('camStatus','Kamera-API nicht verfügbar. HTTPS-Browser verwenden.','warn');return}cameraStarting=true;$('cameraBtn').disabled=true;status('camStatus','Frage Kameraberechtigung an ...');try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}});track=stream.getVideoTracks()[0];video.srcObject=stream;await video.play();running=true;$('cameraWrap').classList.add('cam-on');$('stopCameraBtn').disabled=false;const caps=typeof track.getCapabilities==='function'?track.getCapabilities():{};status('camStatus','Kamera aktiv. LED-Blitz: '+(caps.torch?'verfügbar':'nicht freigegeben')+'.','ok');rxLastLevel=null;readings=[];videoLoop=requestAnimationFrame(sample)}catch(e){status('camStatus','Kamerazugriff fehlgeschlagen: '+(e.message||e.name),'warn')}finally{cameraStarting=false;$('cameraBtn').disabled=running}}
+function stopCamera(){if(transmitting)return;running=false;if(videoLoop)cancelAnimationFrame(videoLoop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;video.srcObject=null;$('cameraWrap').classList.remove('cam-on');$('cameraBtn').disabled=false;$('stopCameraBtn').disabled=true;$('signalBar').style.width='0%';$('brightness').textContent='--';$('signalState').textContent='WARTEN';rxLastLevel=null;readings=[];resetLight();status('camStatus','Kamera gestoppt.')}
+async function torch(on){if(!track||track.readyState!=='live'||!track.getCapabilities?.().torch)throw Error('LED-Blitz in diesem Browser nicht verfügbar. Display wählen.');await track.applyConstraints({advanced:[{torch:on}]})}
+async function setLight(on,mode){if(mode==='screen')$('txOverlay').classList.toggle('light',!!on);else await torch(on)}
+function setSendUI(on){$('sendBtn').disabled=on;$('cancelBtn').disabled=!on;$('cameraBtn').disabled=on||running;$('stopCameraBtn').disabled=on||!running;$('micBtn').disabled=on||micRunning;$('stopMicBtn').disabled=on||!micRunning;$('message').disabled=on;$('mode').disabled=on;$('soundProfile').disabled=on;$('transportLight').disabled=on;$('transportSound').disabled=on}
+async function sendLight(){if(transmitting)return;let bits;try{bits=encodeMessage($('message').value)}catch(e){status('sendStatus',e.message,'warn');return}const mode=$('mode').value;if(mode==='torch'&&(!track||!track.getCapabilities?.().torch)){status('sendStatus','LED nicht verfügbar. Bitte Kamera starten oder Display wählen.','warn');return}canceled=false;transmitting=true;setSendUI(true);if(mode==='screen'){$('txOverlay').classList.add('active');$('txOverlay').setAttribute('aria-hidden','false')}try{if(navigator.wakeLock?.request)try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}await setLight(true,mode);await sleep(PULSE_START);await setLight(false,mode);await sleep(420);for(let i=0;i<bits.length;i++){if(canceled)break;await setLight(true,mode);await sleep(bits[i]?PULSE_ONE:PULSE_ZERO);await setLight(false,mode);await sleep(PULSE_GAP);status('sendStatus','Übertrage Licht '+Math.round((i+1)/bits.length*100)+' %','ok');$('overlayLabel').textContent=Math.round((i+1)/bits.length*100)+' % gesendet'}if(!canceled){addMessage($('message').value,true,'Licht');status('sendStatus','Lichtsignal gesendet – Empfang nicht bestätigt.','ok')}else status('sendStatus','Übertragung abgebrochen.','warn')}catch(e){status('sendStatus','Senden nicht möglich: '+(e.message||e.name),'warn')}finally{try{await setLight(false,mode)}catch(e){}if(wakeLock)try{await wakeLock.release()}catch(e){}wakeLock=null;$('txOverlay').classList.remove('active','light');$('txOverlay').setAttribute('aria-hidden','true');$('overlayLabel').textContent='Lichtsendung';transmitting=false;setSendUI(false)}}
+// Acoustic modem: coherent sample-scheduled 2-FSK transmitter and independent
+// microphone receiver. Audio processing runs on the browser audio clock, not a
+// JavaScript setTimeout bit clock. A short leader + silent gap frame each packet.
+function audioProfile(){return PROFILES[$('soundProfile').value]}
+function newAudioRx(sampleRate){return{state:'seek',sampleRate,clock:0,run:0,seenLeader:false,gapEnd:0,firstBitCenter:0,index:0,bits:[],expected:null,score0:0,score1:0,lastUI:0}}
+function amplitudeAt(samples,freq,sr){const w=2*Math.PI*freq/sr,c=2*Math.cos(w);let q0=0,q1=0,q2=0;for(let i=0;i<samples.length;i++){q0=samples[i]+c*q1-q2;q2=q1;q1=q0}const pow=q1*q1+q2*q2-c*q1*q2;return Math.sqrt(Math.max(0,pow))/samples.length}
+function processAudio(samples,rx,profile,showUI=true){const sr=rx.sampleRate,n=samples.length,sec=n/sr;rx.clock+=n;const center=(rx.clock-n*.5)/sr;let vStart=amplitudeAt(samples,profile.start,sr),v0=amplitudeAt(samples,profile.zero,sr),v1=amplitudeAt(samples,profile.one,sr);const max=Math.max(vStart,v0,v1);const leader=vStart>0.0016&&vStart>Math.max(v0,v1)*1.75;const tone=Math.max(v0,v1)>0.0016;const stateText=leader?'SYNC':tone?(v0>v1?'BIT 0':'BIT 1'):'RUHE';if(showUI&&rx.clock%(n*4)===0){$('soundBar').style.width=Math.min(100,max*1400)+'%';$('soundState').textContent=stateText;$('audioVisualLabel').textContent=rx.state==='read'?'NACHRICHT WIRD EMPFANGEN':'MIKROFON AKTIV';const bars=$('soundBars').children;for(let i=0;i<bars.length;i++){const h=11+Math.min(50,max*450)*(0.35+0.65*Math.abs(Math.sin(i*.68+rx.clock/sr*6)));bars[i].style.height=h+'px'}}
+if(rx.state==='seek'){
+ if(leader){rx.run+=sec;rx.seenLeader=rx.run>.42;}
+ else if(rx.run>0){if(rx.seenLeader){rx.state='read';rx.firstBitCenter=(rx.clock-n)/sr+SOUND_GAP+SOUND_BIT*.5;rx.index=0;rx.bits=[];rx.expected=null;rx.score0=0;rx.score1=0;rx.seenLeader=false;rx.run=0;if(showUI)status('receiveStatus','Tonsignal erkannt. Dekodiere Nachricht ...','ok')}
+ else{rx.run=0;rx.seenLeader=false}}
+ return;
+}
+if(rx.state==='read'){
+ if(rx.index>=8*(MAX_BYTES+2)||center-rx.firstBitCenter>45){audioReset(rx,'Empfang abgebrochen: Zeitüberschreitung.',showUI);return}
+ const bitCenter=rx.firstBitCenter+rx.index*SOUND_BIT;
+ // Only sample the middle 50 percent of a symbol, avoiding frequency transitions.
+ if(Math.abs(center-bitCenter)<SOUND_BIT*.27){rx.score0+=v0;rx.score1+=v1}
+ if(center>=bitCenter+SOUND_BIT*.33){
+  if(rx.score0+rx.score1<.002||Math.max(rx.score0,rx.score1)<Math.min(rx.score0,rx.score1)*1.13){audioReset(rx,'Ton nicht eindeutig erkannt – bitte erneut senden.',showUI);return}
+  rx.bits.push(rx.score1>rx.score0?1:0);rx.index++;rx.score0=0;rx.score1=0;
+  if(rx.index===8){const length=bitsToByte(rx.bits,0);if(length<1||length>MAX_BYTES){audioReset(rx,'Ungültige Nachrichtenlänge – falsches Signal?',showUI);return}rx.expected=(length+2)*8}
+  if(showUI&&rx.expected&&rx.index%8===0)status('receiveStatus','Empfange Ton: '+Math.round(rx.index/rx.expected*100)+' %','ok');
+  if(rx.expected&&rx.index===rx.expected){try{const message=decodeBits(rx.bits);if(showUI){addMessage(message,false,'Schall');status('receiveStatus','Schallnachricht erfolgreich empfangen!','ok')}else rx.decoded=message;audioReset(rx,null,false)}catch(e){audioReset(rx,'Empfang fehlgeschlagen: '+e.message,showUI)}return}
+ }
+}
+}
+function audioReset(rx,message,showUI){const decoded=rx.decoded,sr=rx.sampleRate,clock=rx.clock;Object.assign(rx,newAudioRx(sr));rx.clock=clock;rx.decoded=decoded;if(showUI&&message)status('receiveStatus',message,'warn')}
+function renderAudioBuffer(bits,profile,sr){if(Math.max(profile.start,profile.zero,profile.one)>=sr/2-250)throw Error('Audio-Samplerate zu niedrig für diesen Ultraschallmodus. Bitte niedrigeren Frequenzmodus wählen.');const samplesCount=Math.ceil((SOUND_START+SOUND_GAP+bits.length*SOUND_BIT+.09)*sr);const out=new Float32Array(samplesCount);let phase=0;const startEnd=Math.round(SOUND_START*sr),dataStart=Math.round((SOUND_START+SOUND_GAP)*sr),bitLen=SOUND_BIT*sr,fade=Math.round(.006*sr);for(let i=0;i<samplesCount;i++){
+ let f=0,local=0,span=0;if(i<startEnd){f=profile.start;local=i;span=startEnd}else if(i>=dataStart&&i<dataStart+bits.length*bitLen){let k=Math.min(bits.length-1,Math.floor((i-dataStart)/bitLen));f=bits[k]?profile.one:profile.zero;local=Math.round((i-dataStart)-k*bitLen);span=Math.round(bitLen)}
+ if(!f)continue;phase+=2*Math.PI*f/sr;if(phase>Math.PI*2)phase-=Math.PI*2;const envelope=Math.min(1,Math.max(0,local)/fade,Math.max(0,span-local-1)/fade);out[i]=Math.sin(phase)*envelope*(profile===PROFILES.audible?.20:.37);
+}return out}
+async function startMic(){if(micRunning||micStarting||transmitting)return;if(!navigator.mediaDevices?.getUserMedia){status('micStatus','Mikrofon-API nicht verfügbar. Bitte HTTPS-Browser verwenden.','warn');return}micStarting=true;$('micBtn').disabled=true;status('micStatus','Mikrofonberechtigung wird angefragt ...');try{
+ const AudioClass=window.AudioContext||window.webkitAudioContext;if(!AudioClass)throw Error('Web Audio API nicht verfügbar.');
+ audioCtx=new AudioClass({latencyHint:'interactive'});const resume=audioCtx.resume();
+ micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});await resume;
+ micSource=audioCtx.createMediaStreamSource(micStream);
+ if(!audioCtx.createScriptProcessor)throw Error('Audioeingang wird von diesem Browser nicht unterstützt.');
+ micProcessor=audioCtx.createScriptProcessor(1024,1,1);micSilent=audioCtx.createGain();micSilent.gain.value=0;
+ audioRx=newAudioRx(audioCtx.sampleRate);const p=audioProfile();if(Math.max(p.start,p.zero,p.one)>=audioCtx.sampleRate/2-250)throw Error('Samplerate reicht nicht für diesen Ultraschallmodus.');
+ micProcessor.onaudioprocess=e=>{if(!micRunning)return;processAudio(e.inputBuffer.getChannelData(0),audioRx,audioProfile(),true)};
+ micSource.connect(micProcessor);micProcessor.connect(micSilent);micSilent.connect(audioCtx.destination);
+ micRunning=true;$('micBtn').disabled=true;$('stopMicBtn').disabled=false;status('micStatus','Mikrofon aktiv · '+audioCtx.sampleRate+' Hz. Empfangsmodus: '+p.label+'.','ok');
+}catch(e){status('micStatus','Mikrofon fehlgeschlagen: '+(e.message||e.name)+'. HTTPS und Berechtigungen prüfen.','warn');await stopMic(true)}finally{micStarting=false;$('micBtn').disabled=micRunning}}
+async function stopMic(silent=false){micRunning=false;if(micProcessor){micProcessor.onaudioprocess=null;try{micProcessor.disconnect()}catch(e){}}if(micSource)try{micSource.disconnect()}catch(e){}if(micSilent)try{micSilent.disconnect()}catch(e){}if(micStream)micStream.getTracks().forEach(t=>t.stop());if(audioCtx)try{await audioCtx.close()}catch(e){}micStream=null;micSource=null;micProcessor=null;micSilent=null;audioCtx=null;audioRx=null;$('micBtn').disabled=false;$('stopMicBtn').disabled=true;$('soundBar').style.width='0%';$('soundState').textContent='WARTEN';$('audioVisualLabel').textContent='MIKROFON AUS';if(!silent)status('micStatus','Mikrofon gestoppt.')}
+async function sendSound(){if(transmitting)return;let bits;try{bits=encodeMessage($('message').value)}catch(e){status('sendStatus',e.message,'warn');return}
+const profile=audioProfile();const AudioClass=window.AudioContext||window.webkitAudioContext;if(!AudioClass){status('sendStatus','Web Audio API nicht unterstützt.','warn');return}
+let tx=null,source=null,finished=false;
+try{
+ // Unlock playback inside the original tap gesture, before awaiting mic cleanup.
+ tx=new AudioClass({latencyHint:'playback'});audioTransmitterCtx=tx;const resume=tx.resume();
+ // Stop local mic to avoid iOS routing playback to the earpiece.
+ const hadMic=micRunning;if(hadMic)await stopMic(true);const pcm=renderAudioBuffer(bits,profile,tx.sampleRate);const buffer=tx.createBuffer(1,pcm.length,tx.sampleRate);buffer.copyToChannel(pcm,0);source=tx.createBufferSource();audioTxNode=source;source.buffer=buffer;source.connect(tx.destination);
+ canceled=false;transmitting=true;setSendUI(true);status('sendStatus','Sende '+profile.label+' ('+Math.round(buffer.duration)+' s) ...','ok');await resume;
+ await new Promise((resolve,reject)=>{source.onended=()=>{finished=true;resolve()};try{source.start()}catch(e){reject(e)} });
+ if(!canceled){addMessage($('message').value,true,'Schall');status('sendStatus','Schallnachricht gesendet – Empfang nicht bestätigt.'+(hadMic?' Mikrofon für den Versand gestoppt.':''),'ok')}
+ else status('sendStatus','Tonübertragung abgebrochen.','warn');
+}catch(e){status('sendStatus','Tonübertragung fehlgeschlagen: '+(e.message||e.name),'warn')}
+finally{if(source){source.onended=null;try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}}if(tx)try{await tx.close()}catch(e){}audioTxNode=null;audioTransmitterCtx=null;transmitting=false;setSendUI(false)}
+}
+function send(){return transport==='light'?sendLight():sendSound()}
+function cancel(){canceled=true;if(audioTxNode)try{audioTxNode.stop()}catch(e){}}
+function setTransport(next){if(transmitting)return;if(next!==transport){if(next==='sound'&&running)stopCamera();if(next==='light'&&micRunning)void stopMic();}transport=next;const light=next==='light';$('transportLight').classList.toggle('selected',light);$('transportSound').classList.toggle('selected',!light);$('transportLight').setAttribute('aria-pressed',String(light));$('transportSound').setAttribute('aria-pressed',String(!light));$('lightPanel').classList.toggle('hidden',!light);$('soundPanel').classList.toggle('hidden',light);$('mode').classList.toggle('hidden',!light);$('ultraWarn').classList.toggle('hidden',light);$('sendBtn').textContent=light?'↯ Lichtnachricht senden':'◉ Schallnachricht senden';$('sendStatus').textContent=light?'Kamera des Empfängers auf das Licht richten.':'Mikrofon am empfangenden Gerät starten. Beide Geräte müssen denselben Frequenzmodus nutzen.';$('howto').innerHTML=light?'<b>So geht\'s:</b> Kamera von Gerät A auf Display oder LED von Gerät B richten, Nachricht senden, dann Rollen tauschen.':'<b>So geht\'s:</b> Auf Gerät A Mikrofon starten. Auf Gerät B denselben Frequenzmodus wählen und Ton-Nachricht senden. Anschließend die Rollen tauschen. Ohne Sichtkontakt und ohne Internet.';status('receiveStatus','Bereit für '+(light?'Licht':'Schall')+'.')}
+function updateBytes(){const n=encoder.encode($('message').value).length;$('byteCount').textContent=n+' / '+MAX_BYTES+' Bytes';$('byteCount').style.color=n>MAX_BYTES?'#ff9b90':''}
+function demo(){if(transmitting)return;if(transport==='light'){resetLight();onPulse(PULSE_START);for(const b of encodeMessage('Hallo Licht!'))onPulse(b?PULSE_ONE:PULSE_ZERO);status('receiveStatus','DEMO: Simulierter Lichtempfang; keine Kamera beteiligt.','ok');return}
+// Same signal generator and demodulator as the real microphone path.
+const sr=48000,rx=newAudioRx(sr),pcm=renderAudioBuffer(encodeMessage('Hallo per Schall!'),audioProfile(),sr),chunk=1024;for(let i=0;i+chunk<=pcm.length;i+=chunk)processAudio(pcm.subarray(i,i+chunk),rx,audioProfile(),false);if(rx.decoded){addMessage(rx.decoded,false,'Schall (Demo)');status('receiveStatus','DEMO: Echtes FSK-Signal digital dekodiert – ohne Mikrofon.','ok')}else status('receiveStatus','Demo-Decoder hat den Signalrahmen nicht erkannt.','warn')}
+$('transportLight').addEventListener('click',()=>setTransport('light'));$('transportSound').addEventListener('click',()=>setTransport('sound'));
+$('cameraBtn').addEventListener('click',startCamera);$('stopCameraBtn').addEventListener('click',stopCamera);$('micBtn').addEventListener('click',startMic);$('stopMicBtn').addEventListener('click',()=>stopMic());
+$('sendBtn').addEventListener('click',send);$('cancelBtn').addEventListener('click',cancel);$('overlayStop').addEventListener('click',cancel);$('message').addEventListener('input',updateBytes);
+$('soundProfile').addEventListener('change',()=>{if(micRunning){audioRx=newAudioRx(audioCtx.sampleRate);status('micStatus','Frequenzmodus geändert; auf dem sendenden Gerät denselben Modus auswählen.','ok')}});
+$('clearBtn').addEventListener('click',()=>{messageCount=0;$('messages').innerHTML='<div class="empty">Noch keine Nachricht empfangen.</div>'});$('demoBtn').addEventListener('click',demo);
+window.addEventListener('pagehide',()=>{cancel();if(stream)stream.getTracks().forEach(t=>t.stop());if(micStream)micStream.getTracks().forEach(t=>t.stop());});updateBytes();
 })();
 </script>
 </body>
